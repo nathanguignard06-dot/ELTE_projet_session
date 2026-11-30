@@ -9,10 +9,34 @@ class MqttCommunication
 {
     public:
 
+        /**
+         * @brief MqttCommunication class constructor
+         * 
+         * @param char broker       : Broker address
+         * @param int  port         : Port used by broker
+         * @param MqttClient client : MqttClient object
+         */
         MqttCommunication(const char broker[], int port, MqttClient& client);
 
+
+        /**
+         * @brief Initialise the MQTT connection.
+         * 
+         * @returns bool
+         */
         bool begin();
+
+        /**
+         * @brief Keeping MQTT connection open
+         */
         void poll();
+
+        /**
+         * @brief Function to publish messages to broker
+         * 
+         * @param String json   : Json message to send
+         * @param char   topic  : Topic in which we send under
+         */
         void publish(String json, const char topic[]);
 
     private:
@@ -21,12 +45,16 @@ class MqttCommunication
         const int PORT;
 
         MqttClient& mqttClient;
-
         static MqttCommunication* instance;
+
+        //functions needed for callback
         static void onMqttMessageCallback(int messageSize);
         void onMqttMessage(int messageSize);
         void onMessage();
+
+        /**
+         * @brief Function allowing subscription of topics 
+         */
         void subscribeToTopics();
 };
-
 #endif
