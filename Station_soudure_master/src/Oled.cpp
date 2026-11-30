@@ -13,6 +13,8 @@ bool Oled::begin()
     }
 
     Serial.println("[OLED] SSD1306 allocation successful");
+
+    startScreen();
     return true;
 }
 

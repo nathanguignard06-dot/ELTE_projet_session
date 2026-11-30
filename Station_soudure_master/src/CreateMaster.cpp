@@ -10,8 +10,6 @@ void CreateMaster::begin()
         Serial.println("[OLED] Restarting allocation");
         oled.begin();
     }
-    
-    oled.startScreen();
 }
 
 void CreateMaster::setupSerial(int baud)

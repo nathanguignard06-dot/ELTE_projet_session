@@ -26,6 +26,7 @@ MqttCommunication mqtt(broker, port, client);
 bool applicationStarted      = false;   //to start app
 
 int peopleCount              = 0;
+int previousPeople           = 0;
 
 unsigned long previousMillis = 0;
 int interval                 = 5000;
@@ -83,12 +84,38 @@ void loop()
     oled.clearScreen();
     oled.displayScreen();
 
-    mqtt.poll();
+    mqtt.poll();    //keeping mqtt communication open
 
-    peopleCount = systemeLogique.peopleCounter();
+    peopleCount += systemeLogique.peopleCounter();   //getting number of people in the area
     int entryLaser = dataPayload.entryLaserData;
     int exitLaser = dataPayload.exitLaserData;
 
+    if(peopleCount != previousPeople)
+    {
+      if (peopleCount > previousPeople)
+      {
+        JsonDocument doc;
+        
+        doc["touchAccess"] = true;
+        String json;
+        serializeJson(doc, json);
+        mqtt.publish(json, MqttTopics::grantTouch);
+      }
+      else
+      {
+        JsonDocument doc;
+        
+        doc["touchAccess"] = false;
+
+        String json;
+        serializeJson(doc, json);
+        mqtt.publish(json, MqttTopics::grantTouch);
+      }
+
+      previousPeople = peopleCount;
+    }
+
+    //sending message to broker every 5 seconds
     unsigned long currentMillis = millis();
     if(currentMillis - previousMillis >= interval)
     {
@@ -105,6 +132,11 @@ void loop()
 
       Serial.println("\n[PAYLOAD]");
       Serial.println(json);
+
+      oled.screenSettings(1, 0, 6);
+      oled.print("People inside:");
+      oled.screenSettings(1, 0, 16);
+      oled.print(peopleCount);
 
       mqtt.publish(json, MqttTopics::laserData);
     }

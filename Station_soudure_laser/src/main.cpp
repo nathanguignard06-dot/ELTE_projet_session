@@ -2,7 +2,7 @@
 #include "secrets.h"
 
 /*--- DEFINITIONS ---*/
-#define ENTRY_LASER_PIN 39
+#define ENTRY_LASER_PIN 35
 #define SERIAL_BAUD     115200
 
 /*--- DECLARATIONS ---*/

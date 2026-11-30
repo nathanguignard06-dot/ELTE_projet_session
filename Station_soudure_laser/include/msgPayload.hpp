@@ -4,6 +4,7 @@
 struct struct_message {
   int entryLaserData;
   int exitLaserData;
+  int touchData;
 };
 
 #endif
