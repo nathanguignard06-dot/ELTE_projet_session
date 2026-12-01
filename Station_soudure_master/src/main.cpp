@@ -27,6 +27,7 @@ bool applicationStarted      = false;   //to start app
 
 int peopleCount              = 0;
 int previousPeople           = 0;
+bool touchAccess;
 
 unsigned long previousMillis = 0;
 int interval                 = 5000;
@@ -81,9 +82,6 @@ void loop()
   }
   if(applicationStarted)
   {
-    oled.clearScreen();
-    oled.displayScreen();
-
     mqtt.poll();    //keeping mqtt communication open
 
     peopleCount += systemeLogique.peopleCounter();   //getting number of people in the area
@@ -94,51 +92,32 @@ void loop()
     {
       if (peopleCount > previousPeople)
       {
-        JsonDocument doc;
-        
-        doc["touchAccess"] = true;
-        String json;
-        serializeJson(doc, json);
-        mqtt.publish(json, MqttTopics::grantTouch);
+        touchAccess = true;
       }
       else
       {
-        JsonDocument doc;
-        
-        doc["touchAccess"] = false;
-
-        String json;
-        serializeJson(doc, json);
-        mqtt.publish(json, MqttTopics::grantTouch);
+        touchAccess = false;
       }
-
-      previousPeople = peopleCount;
-    }
-
-    //sending message to broker every 5 seconds
-    unsigned long currentMillis = millis();
-    if(currentMillis - previousMillis >= interval)
-    {
-      previousMillis = currentMillis;
 
       JsonDocument doc;
 
+      doc["touchAccess"] = touchAccess;
       doc["entryVal"]    = entryLaser;
       doc["exitVal"]     = exitLaser;
       doc["peopleCount"] = peopleCount;
 
       String json;
       serializeJson(doc, json);
-
-      Serial.println("\n[PAYLOAD]");
-      Serial.println(json);
-
-      oled.screenSettings(1, 0, 6);
-      oled.print("People inside:");
-      oled.screenSettings(1, 0, 16);
-      oled.print(peopleCount);
-
       mqtt.publish(json, MqttTopics::laserData);
+
+      oled.clearScreen();
+      oled.screenSettings(1, 0, 6);
+      oled.print("PAYLOAD SENT");
+      oled.screenSettings(1, 0, 16);
+      oled.print(json);
+      oled.displayScreen();
+
+      previousPeople = peopleCount;
     }
   }
 }
