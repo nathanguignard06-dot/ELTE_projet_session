@@ -14,7 +14,7 @@ class EspNow
          * 
          * @param struct_message payload : message payload received via esp-now
          */
-        EspNow(struct_message payload);
+        EspNow(struct_message& payload);
 
 
         /**

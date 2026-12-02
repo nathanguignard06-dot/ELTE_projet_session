@@ -12,7 +12,6 @@ Adafruit_SSD1306 screen(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
 Oled oled(screen);
 
 CreateMaster master(oled, SERIAL_BAUD_R8);
-Logique systemeLogique(dataPayload);
 
 WiFiConnect wifi("Station_Soudure_Setup", oled);
 EspNow espNow(dataPayload);
@@ -25,9 +24,8 @@ MqttCommunication mqtt(broker, port, client);
 /*--- GLOBAL VARIABLES ---*/
 bool applicationStarted      = false;   //to start app
 
-int peopleCount              = 0;
-int previousPeople           = 0;
-bool touchAccess;
+int previousEntryLaser = 0;
+int previousExitLaser  = 0;
 
 unsigned long previousMillis = 0;
 int interval                 = 5000;
@@ -84,40 +82,29 @@ void loop()
   {
     mqtt.poll();    //keeping mqtt communication open
 
-    peopleCount += systemeLogique.peopleCounter();   //getting number of people in the area
     int entryLaser = dataPayload.entryLaserData;
     int exitLaser = dataPayload.exitLaserData;
 
-    if(peopleCount != previousPeople)
+    if(entryLaser != previousEntryLaser || exitLaser != previousExitLaser)
     {
-      if (peopleCount > previousPeople)
-      {
-        touchAccess = true;
-      }
-      else
-      {
-        touchAccess = false;
-      }
-
+      previousEntryLaser = entryLaser;
+      previousExitLaser  = exitLaser;
+      
       JsonDocument doc;
-
-      doc["touchAccess"] = touchAccess;
+          
       doc["entryVal"]    = entryLaser;
       doc["exitVal"]     = exitLaser;
-      doc["peopleCount"] = peopleCount;
-
+          
       String json;
       serializeJson(doc, json);
       mqtt.publish(json, MqttTopics::laserData);
-
+          
       oled.clearScreen();
       oled.screenSettings(1, 0, 6);
       oled.print("PAYLOAD SENT");
       oled.screenSettings(1, 0, 16);
       oled.print(json);
       oled.displayScreen();
-
-      previousPeople = peopleCount;
     }
   }
 }

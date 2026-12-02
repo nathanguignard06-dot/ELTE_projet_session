@@ -2,7 +2,7 @@
 
 EspNow* EspNow::instance = nullptr;
 
-EspNow::EspNow(struct_message payload) : dataPayload(payload) 
+EspNow::EspNow(struct_message& payload) : dataPayload(payload) 
 {
     instance = this;
 }

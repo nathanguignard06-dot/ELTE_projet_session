@@ -12,7 +12,6 @@
 #include "msgPayload.hpp"
 #include "Oled.hpp"
 #include "CreateMaster.hpp"
-#include "Logique.hpp"
 #include "WiFiConnect.hpp"
 #include "EspNow.hpp"
 #include "MqttCommunication.hpp"

@@ -4,9 +4,6 @@
 #define TOUCH_PIN 26
 #define SERIAL_BAUD 115200
 
-#define SCREEN_WIDTH 128
-#define SCREEN_HEIGHT 64
-
 /*--- DECLARATIONS ---*/
 CreateSlave touchSlave(TOUCH_PIN, SERIAL_BAUD);
 
@@ -14,9 +11,6 @@ WiFiConnect wifi(ssid);
 EspNow espNow;
 
 struct_message dataPayload;
-
-Adafruit_SSD1306 screen(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
-Oled oled(screen);
 
 WiFiClient networkClient;
 MqttClient client(networkClient);
@@ -40,17 +34,20 @@ void setup()
   espNow.peer(broadcastAddress);  // enregistrer et ajouter peer (le master)
 
   Serial.println("Slave Ready");  // debug
-
-  oled.begin();                   // initialise oled
 }
 
 void loop()
 {
+  mqtt.poll();
+
   payload = mqtt.messageReceived();
 
   if(payload == "true")
   {
+    
     touchReading = touchSlave.readTouch();    // lecture du capteur touch
+    Serial.println("raw data");
+    Serial.println(touchReading);
 
     if(touchReading != previousTouch)   // pour envoyer une fois a chaque changement
     {
@@ -74,4 +71,6 @@ void loop()
     serializeJson(doc, json);
     mqtt.publish(json, MqttTopics::successful);
   }
+
+  delay(1000);
 }

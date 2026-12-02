@@ -11,8 +11,16 @@ void CreateSlave::begin()
 
 bool CreateSlave::readTouch()
 {
-    touchValue = digitalRead(PIN_TOUCH);
-    return touchValue;
+    if(digitalRead(PIN_TOUCH) == HIGH)
+    {
+        touchValue = 1;
+        return touchValue;
+    }
+    else
+    {
+        touchValue = 0;
+        return touchValue;
+    }
 }
 
 void CreateSlave::initSerial(int baud)
